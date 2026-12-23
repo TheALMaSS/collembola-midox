@@ -1,0 +1,4 @@
+doxygen_output/
+*.bak*
+*~
+.DS_Store

@@ -1,0 +1,20 @@
+Documented source: public ALMaSS 1.0, https://github.com/TheALMaSS/ALMaSS_pub commit 01d367652c34dd04350f0ffbbdc752130cb0912b
+(2026-12-23; its source files are identical to ALMaSS_all branch release_v1.0_clean 50c1a8f3c).
+
+Comparison with the previously documented commit 99ce1403c (xd_softwarex), whose build is the one checked in
+regression_13a3522af.txt, thread_check.txt and performance.txt (2026-12-23):
+
+- Collembola/*, SubPopulation/*, Landscape/SoilWaterBalance.h, SoilWaterRouting.h, SoilWaterPotential.h:
+  differences are comments only (references to internal decision logs and design notes removed) and a two-line
+  SPDX licence header added to the three soil-water headers.
+- Landscape.cpp, soil-water excerpts (src/Landscape/SoilWater_excerpts.cpp): one comment on the BBCH input folders
+  reworded, and the start-up print of the soil-specific bucket values commented out. No statement that computes
+  soil water changed.
+- Landscape.cpp outside the excerpts: comments, exit codes of error stops (0 -> 1), removed start-up log lines of the
+  pesticide metadata, and a helper for wrapped pesticide mask corners. None of these is called by the Collembola
+  model or the soil-water balance.
+- Elements.cpp, Landscape.h: the excerpted lines are unchanged.
+- Appendix A regenerated from 01d367652 with tools/make_parameter_appendix.py: the same 170 keys with the same
+  defaults and classes; only the source line numbers changed (licence headers).
+
+No simulation was re-run on 01d367652; the regression evidence refers to the build of 13a3522af / 99ce1403c.

@@ -1,0 +1,34 @@
+digraph CollembolaMIDox {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.6, bgcolor="white"];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, color="#52514e", fillcolor="#f3f2ef"];
+  edge  [fontname="Helvetica", fontsize=9, color="#52514e"];
+
+  subgraph cluster_landscape {
+    label="Landscape (daily, before the population step)"; color="#9a9893"; fontcolor="#52514e";
+    Weather   [label="Hourly weather (ERA5-Land)\nrain, air and soil temperature, radiation"];
+    Farm      [label="Farms and crop plans\nfarm events, LAI, green biomass"];
+    SoilWater [label="Soil water (SOIL_WATER_MODE 3)\nSoilWaterBalance: surface 0-7 cm + root store\nSoilWaterRouting: downhill runoff\nSoilWaterPotential: psi from retention curve\n10 m raster", fillcolor="#e9f1fb", color="#2a78d6"];
+    Weather -> SoilWater; Farm -> SoilWater [label="ET (Kc x Makkink ET0)"];
+  }
+
+  subgraph cluster_framework {
+    label="Sub-population framework (shared with aphids)"; color="#9a9893"; fontcolor="#52514e";
+    SPM  [label="SubPopulation_Population_Manager\nRun(): DoFirst, cell loop, DoLast\nlocks, totals, output probe"];
+    SP   [label="SubPopulation\nStep(), cohort lists, mortality bookkeeping"];
+    CL   [label="CohortList / Cohort\nnumber, development progress"];
+    SPM -> SP [label="owns grid"]; SP -> CL [label="one per stage"];
+  }
+
+  subgraph cluster_collembola {
+    label="Collembola model"; color="#2a78d6"; fontcolor="#2a78d6";
+    CPM [label="Collembola_Population_Manager\nparameters, laboratory functions (Formal Model),\nDoFirst: day's temperature and temperature mortality\nDoLast: deliverDispersers(), doDevelopment()", fillcolor="#e9f1fb", color="#2a78d6"];
+    C   [label="Collembola (10 x 10 m cell)\nBeginStep: soil water, management counters, food\ndoMortality, doMovement (outbox), doReproduction", fillcolor="#e9f1fb", color="#2a78d6"];
+    CPM -> C [label="creates, advances development"];
+  }
+
+  SPM -> CPM [dir=back, arrowtail=empty, label="derives"];
+  SP  -> C   [dir=back, arrowtail=empty, label="derives"];
+  SoilWater -> C [label="SupplySoilWaterPotential()"];
+  Farm -> C [label="element type, farm events,\ngreen biomass"];
+  Weather -> CPM [label="soil temperature 0-7 cm"];
+}

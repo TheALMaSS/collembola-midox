@@ -1,0 +1,10 @@
+Doxygen build of 2026-12-23 on GenomeDK (doxygen 1.18.0, graphviz 14.1.2), source commit 01d367652c34dd04350f0ffbbdc752130cb0912b (ALMaSS_pub)
+Collembola MIDox Doxygen link check
+HTML pages: 145
+Local references checked: 17124
+Broken file references: 0
+Broken anchor references: 0
+Expected documentation terms missing: 0
+Non-empty Doxygen warning lines: 1
+
+RESULT: PASS

@@ -1,0 +1,11 @@
+Thread independence of the documented build (13a3522af = documented source; see regression_13a3522af.txt)
+
+Same binary, same configuration, OMP_NUM_THREADS 1 (job 12615562) vs 16 (job 12599622). Byte comparison of
+CollembolaPopu.txt and CollembolaDispersal.txt over the days both runs reached (1-thread runs at the 12 h limit
+were compared over their completed days):
+
+  site            days compared (population file)   dispersal log days   result
+  gergocs_wheat   7300 (whole run, both finished)    7300                 identical
+  pet_askov       4457                               4422                 identical
+  foulum          4294                               4177                 identical
+  meyer_control   3488                               3414                 identical

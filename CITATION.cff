@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this implementation documentation, cite the archived release."
+title: "Implementation documentation (MIDox) of the ALMaSS Folsomia candida (Collembola) model and its soil-water balance"
+type: software
+version: "1.0.0"
+authors:
+  - family-names: Duan
+    given-names: Xiaodong
+    affiliation: "Social-Ecological Systems Simulation Centre, Department of Agroecology, Aarhus University"
+repository-code: "https://github.com/TheALMaSS/collembola-midox"
+url: "https://thealmass.github.io/collembola-midox/"
+abstract: >-
+  Source-linked implementation documentation of the cohort-based ALMaSS model of the springtail Folsomia candida and
+  of the daily soil-water balance that drives it: annotated C++ source, Doxygen HTML, the MIDox paper, a parameter
+  table generated from the source, and the departures from the Formal Model.
+keywords:
+  - ALMaSS
+  - Collembola
+  - Folsomia candida
+  - cohort model
+  - soil water balance
+  - MIDox
+  - Doxygen
+license: BSD-3-Clause

@@ -1,0 +1,13 @@
+Dispersal triggers in the documented build (16 threads, job 12599622; CollembolaDispersal.txt, whole runs)
+
+run              days    days with any trigger   days with food trigger   share of triggered cell-days    adults moved
+                                                 (food or both)           involving food
+DK_ID300 30 y    10950   10703                   570 (5.21 %)             0.082 %                         6.55e11
+DK_ID601 30 y    10950   10458                   520 (4.75 %)             0.122 %                         3.55e11
+Foulum           8760    8002                    317 (3.62 %)             0.566 %                         3.48e11
+Meyer control    7300    6947                    0                        0                               7.08e11
+
+Cell-days, DK_ID300: crowding only 4.694e9, food only 3.244e6, both 5.849e5.
+The food trigger can fire only in recently ploughed fields (availability 0.5 x 0.114 = 0.057) when the surface soil
+is dry (psi >= 0.72 MPa, moisture step 0.2) and below 20 C (temperature step <= 0.6): 0.057 x 0.6 x 0.2 = 0.0068 <
+0.008. At 20-30 C the score is 0.0114; shallow-cultivated and unploughed fields and verges stay above 0.008.

@@ -1,0 +1,67 @@
+name: Deploy MIDox Documentation
+
+# Builds the Doxygen site and publishes it to GitHub Pages with the native Pages deployment
+# (upload-pages-artifact + deploy-pages), as in TheALMaSS/osmia-midox, so the generated HTML stays out of git history.
+# Repository setting needed once: Settings -> Pages -> Source = "GitHub Actions".
+#
+# Doxygen is pinned to 1.18.0, the version of the checked build in evidence/ (apt on ubuntu-latest ships an older
+# release). run_doxygen.sh checks the source links, generates the site, repairs Doxygen's index links and fails on any
+# broken local link or missing page.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Doxygen 1.18.0 and Graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y graphviz
+          curl -sSL -o doxygen.tar.gz https://github.com/doxygen/doxygen/releases/download/Release_1_18_0/doxygen-1.18.0.linux.bin.tar.gz
+          tar -xzf doxygen.tar.gz
+          echo "$PWD/doxygen-1.18.0/bin" >> "$GITHUB_PATH"
+
+      - name: Record tool versions
+        run: |
+          doxygen --version
+          dot -V
+
+      - name: Generate and check the documentation
+        run: ./run_doxygen.sh
+
+      - name: Show Doxygen warnings
+        # One known warning: a verbatim excerpt of the Landscape constructor (src/Landscape/SoilWater_excerpts.cpp)
+        # carries a doc comment whose symbol is not in the excerpt. It does not affect the pages.
+        run: cat doxygen_output/doxygen_warnings.log || true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./doxygen_output/html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

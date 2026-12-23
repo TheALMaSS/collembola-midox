@@ -1,0 +1,37 @@
+# Appendix F: departures of the implementation from the Formal Model
+
+**Implementation documentation of the ALMaSS *Folsomia candida* (Collembola) model and its soil-water balance**
+
+Formal Model: Xie et al. (2026), *Agricultural and Environmental Modelling* 8: e184962. The table lists every known
+difference between the Formal Model and the documented source, grouped by process. *Intended* = a deliberate change
+with recorded evidence; *Added* = a process the Formal Model does not contain; *Framework* = behaviour of the shared
+sub-population framework. The source comments at the cited locations give the evidence. The effect of removing the
+main departures on the calibration targets is reported in the companion paper.
+
+| # | Process | Formal Model | Implementation | Reason | Type | Source location |
+|---|:---|:---|:---|:---|:---|:---|
+| 1 | Soil water | ERA5-Land 0–7 cm soil moisture minus local evapotranspiration, redistributed by elevation and slope (Eqs. 1–5) | Two-store bucket for every 10 m cell (surface 0–7 cm, root store 0.40 m), Makkink ET0, crop coefficient from LAI, FAO-56 two-stage soil evaporation, downhill routing of runoff; ψ from each soil's retention curve | Field-to-field differences and short dry spells, which a reanalysis cell smooths away | Intended | `Landscape::UpdateSoilWaterPotentialMap()`; `SoilWaterBalance.h`; `SoilWaterRouting.h` |
+| 2 | Development | Food score scales all three stage transitions (Eq. 6) | Food scales the juvenile transition only | The embryo lives on yolk; slowing the adult (senescence) clock would let starving adults live longer | Intended | `calculate_weighted_growth_rate_*()` |
+| 3 | Development | Full food score (availability × temperature and moisture terms) | Food availability only | The score's temperature and moisture terms would apply drivers already in the fitted curves a second time | Intended | `calculate_weighted_growth_rate_juveniles()` |
+| 4 | Development | Adult development stops above 0.096 MPa | Stops above 0.56 MPa | Adults must not stop ageing while still laying eggs under the replaced laying curve (#7) | Intended | `COLLEMBOLA_ADULT_MAX_SOIL_WATER_POTENTIAL` |
+| 5 | Food | Availability fixed at 1; food types weighted (Eq. 13) | Habitat level (woodland 1.0, grassland and margins 0.95, field 0.5, verges and urban green 0.4, others 0) × field modifier (cultivation floor and recovery, lagged root food from green biomass, delayed residue pulse; capped at 1.6); food types not modelled | Food linked to habitat, crop and management; ALMaSS has no food-type pools | Intended | `calculate_habitat_availability()`, `calculate_field_availability()`, `Collembola::BeginStep()` |
+| 6 | Food | — | Cereal food factor 2.27 under grain cereals, capped at the woodland level | Field data put cereal fields at or above maize fields; without the factor the root term reversed this | Added | `COLLEMBOLA_FOOD_CEREAL_FACTOR`, `Collembola::BeginStep()` |
+| 7 | Reproduction | Three-phase moisture response (Eq. 15): maximal at saturation, zero at 0.096 MPa, negative just below | Product of a wet and a dry logistic shoulder in log10 ψ; dry shoulder fitted to Wang et al. (2022), wet slope from Bicho et al. (2025) | Flooding halves reproduction; half of maximum reproduction is still observed at 0.229 MPa; egg numbers must not be negative | Intended | `calculate_daily_egg_number_soil_water()` |
+| 8 | Mortality | No density regulation (listed as an extension) | Competition mortality s (N/K − 1) above K = K~max~ A for juveniles and adults; N = juveniles + adults | Bounded population; capacity follows food | Added | `Collembola::calCellRelatedMortalityWeight()` |
+| 9 | Mortality (eggs) | Drought curve: step at 1.34 MPa (slope −51.3) on a floor of 0.044 d⁻¹ (Table 4) | Refitted to the drought part of Holmstrup (2019, Fig. 3): floor 0, slope −3.11, median 1.68 MPa | The floor is the handling loss of the controls; hatching declines gradually from 0.27 MPa | Intended | `COLLEMBOLA_EGG_SOIL_WATER_MORTALITY_*` |
+| 10 | Mortality (juveniles) | Egg drought curve outside the safe range 0.00262–0.0147 MPa | Zero up to 0.0147 MPa; adult drought curve drier | Life-stage comparisons place juveniles with adults, not with eggs | Intended | `calculate_daily_juvenile_mortality_soil_water()` |
+| 11 | Mortality | All animals of a cell read the 0–7 cm potential | Implicit drought refuge: a fraction 0.141 of each stage takes the drought response at min(ψ, 0.1 MPa) | Animals below 7 cm and in moist microsites; a limitation named in the Formal Model | Added | `Collembola::doMortality()`, `COLLEMBOLA_DROUGHT_REFUGE_*` |
+| 12 | Mortality (adults) | Temperature mortality log-logistic with c = −0.000747 (Table 3) | Same curve; the cached rate is clamped to [0, 0.99], so adult temperature mortality is 0 below about 30 °C | A negative rate is not defined | Framework | `updateMortalityRates()` |
+| 13 | Mortality | Rates combined additively | Additive; juvenile and adult totals capped at 0.95 in soil-habitat cells; a stage with fewer than one animal per cell removed, except adults that arrived since the last mortality step | Cohort bookkeeping | Framework | `Collembola::doMortality()` |
+| 14 | Mortality | — | Insecticide mortality on spray days (default 0, off) | Sensitivity runs | Added | `COLLEMBOLA_INSECTICIDE_MORTALITY` |
+| 15 | Predation | Constant per stage, to be estimated | Calibrated: eggs 0.00026, juveniles 0.0071, adults 0.0151 d⁻¹ | Eggs are hardly eaten (Johnson and Wellington 1980) | Intended | `COLLEMBOLA_*_PREDATION_RATE` |
+| 16 | Dispersal | Triggered above a fixed 10⁵ m⁻² or at a food score below 0.008 | Triggered above 0.8 K (juveniles + adults) or at a food score below 0.008 | The fixed threshold is unreachable once competition bounds density | Intended | `Collembola::doMovement()` |
+| 17 | Dispersal | Random movement into the eight surrounding cells; no fraction given | 0.001 of the adults of a triggered cell per day, split equally among suitable neighbours; no randomness; two phases (outbox, then delivery); arriving adult cohorts within 0.01 of progress merged | The fraction matches measured spread on the 10 m grid (D = 37.5 f m² d⁻¹); deterministic and independent of thread count | Intended | `Collembola::doMovement()`, `Collembola_Population_Manager::deliverDispersers()`, `Collembola::mergeAdultCohorts()` |
+| 18 | Habitat | Not specified | Every soil-habitat cell (food availability > 0) starts with 100 adults; permanent crops hold none | Habitats with food hold animals and feed dispersal | Intended | `initialisePopulation()`, `Collembola::calSuitability()` |
+| 19 | Food score | Step responses to temperature and moisture (Eqs. 11–12) used throughout | As specified, but used only by the food-shortage dispersal trigger | Development uses availability (#3); reproduction ignores food (Eq. 14) | Intended | `calculate_food_score()` |
+
+**Unchanged from the Formal Model:** the temperature driver (soil temperature of the 0–7 cm layer); the twelve
+temperature parameters of development (Table 1); the egg and juvenile soil-water development curves (Eqs. 8–9); the
+temperature curve of reproduction (Table 2); the temperature mortality curves (Table 3, with the clamp of #12); the
+adult drought curve (Table 4); the minimum-of-limiting-factors structure of Eqs. 6 and 14; food that does not limit
+egg laying (Eq. 14); adults-only dispersal into the eight surrounding cells; the food-score threshold of 0.008.

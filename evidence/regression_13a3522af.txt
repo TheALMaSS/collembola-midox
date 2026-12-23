@@ -1,0 +1,16 @@
+Regression and thread checks of the documented build (GenomeDK, 2026-12-11/12)
+
+Documented source: xd_softwarex 99ce1403c, which differs from b9aa0ef23 only in comments: with comments removed the
+edited files are token-identical, and the Release binaries of both are identical with debug information stripped
+(GenomeDK job 12641073, 2026-12-12). b9aa0ef23's Collembola/, SubPopulation/ and soil-water code (Landscape.cpp,
+SoilWater*.h) are identical to ALMaSS v1 commit 13a3522af, which was built (Release, GCC 15.2.0, without
+__SEWAGE_SLUDGE; the DK_ID601 run with it) and run here. Run configuration: the base configuration of the companion paper, G_RNG_MODE 1,
+G_FIXEDRANDOMSEED 1024. Files compared: CollembolaPopu.txt, CollembolaDispersal.txt (+ nref table for DK_ID601).
+
+A) 16 threads (job 12599622): 13a3522af vs the runs of the companion paper (its build), whole files
+   meyer_control, meyer_roof, gergocs_wheat, gergocs_maize, foulum, askov, pet_askov, pet_lundgaard (site runs),
+   DK_ID300 30 years, DK_ID601 30 years (sludge build): all byte-identical.
+
+B) 1 thread (job 12615562), 13a3522af vs the previous v1 build, over the days both runs reached (six of the eight
+   1-thread runs stopped at the 12 h time limit):
+   gergocs_wheat whole files (7300 days) identical; meyer_control 3488 days, foulum 4293, pet_askov 4457: identical.

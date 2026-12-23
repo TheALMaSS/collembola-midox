@@ -1,0 +1,6 @@
+Run time and memory of the documented build (13a3522af), GenomeDK job 12599622, 16 OpenMP threads, node cn-1109
+(AMD, 192 cores), Slurm request 16 CPUs / 60 GB:
+
+DK_ID300 (10 x 10 km), 30 years + hidden year: elapsed 2 h 44 min 26 s (task 8), MaxRSS 24 786 384 KiB (23.6 GiB)
+DK_ID601, 30 years, sludge build:              elapsed 2 h 08 min (task 9), MaxRSS 19.1 GB (sacct 19 096 168 KiB)
+Site runs (one landscape each, 20-24 years): 1 h 04 min - 2 h 33 min, MaxRSS 22.7-28.0 GiB
