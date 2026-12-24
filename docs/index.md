@@ -9,7 +9,7 @@ main driver. It is the online part of the MIDox paper "Implementation documentat
 classes, methods, configuration keys and source code.
 
 The source code is the authority for implemented behaviour. The [Formal Model](https://doi.org/10.3897/aem.8.184962)
-(Xie et al. 2026) states the intended biology; the departures are listed in Appendix F of the paper. Calibration and
+(Xie et al. 2026) states the intended biology; the departures are listed in @ref appendix_f "Appendix F". Calibration and
 field tests are reported in the companion paper; calibrated values appear here as the defaults of the configuration
 keys.
 
@@ -27,6 +27,8 @@ keys.
 | Downhill routing of runoff | @ref SoilWaterRouting "SoilWaterRouting" |
 | Water content to water potential | @ref SoilWaterPotential "SoilWaterPotential" |
 | Daily soil-water update, evapotranspiration, soil temperature (landscape excerpts) | SoilWater_excerpts.cpp |
+
+Appendices: @ref appendix_a "A, parameter table" · @ref appendix_b "B, software dependencies" · @ref appendix_c "C, compilation" · @ref appendix_d "D, input files" · @ref appendix_e "E, output files" · @ref appendix_f "F, departures from the Formal Model".
 
 @image html Collembola_MIDox_Architecture.svg "Classes of the Collembola model, the sub-population framework and the landscape inputs" width=100%
 

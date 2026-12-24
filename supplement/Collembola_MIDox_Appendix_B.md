@@ -1,4 +1,4 @@
-# Appendix B: software dependencies
+# Appendix B: software dependencies {#appendix_b}
 
 **Implementation documentation of the ALMaSS *Folsomia candida* (Collembola) model and its soil-water balance**
 

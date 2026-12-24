@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs" / "index.md"
 SOURCE = ROOT / "src"
+APPENDICES = ROOT / "supplement"
 
 
 def main() -> int:
@@ -30,9 +31,16 @@ def main() -> int:
     if duplicates:
         failures.append("duplicate anchors: " + ", ".join(duplicates))
 
+    # Page labels of the appendices, declared as "# Title {#label}" on their first line.
+    labels = [
+        name
+        for path in sorted(APPENDICES.glob("*.md"))
+        for name in re.findall(r"\{#([A-Za-z_][A-Za-z0-9_]*)\}", path.read_text(encoding="utf-8"))
+    ]
+
     references = re.findall(r"@ref\s+([^\s\"]+)", page)
     for reference in references:
-        if reference in anchors:
+        if reference in anchors or reference in labels:
             continue
         base = reference.split("::", 1)[0]
         if not re.search(rf"\b(?:class|struct|enum(?:\s+class)?)\s+{re.escape(base)}\b", source):

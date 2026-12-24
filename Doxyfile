@@ -65,6 +65,12 @@ SHOW_FILES              = YES
 SHOW_NAMESPACES         = YES
 
 INPUT                   = docs/index.md \
+                          supplement/Collembola_MIDox_Appendix_A.md \
+                          supplement/Collembola_MIDox_Appendix_B.md \
+                          supplement/Collembola_MIDox_Appendix_C.md \
+                          supplement/Collembola_MIDox_Appendix_D.md \
+                          supplement/Collembola_MIDox_Appendix_E.md \
+                          supplement/Collembola_MIDox_Appendix_F.md \
                           src/Collembola/Collembola.h \
                           src/Collembola/Collembola.cpp \
                           src/Collembola/Collembola_Population_Manager.h \
